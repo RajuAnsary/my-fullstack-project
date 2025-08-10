@@ -1,0 +1,35 @@
+
+<html>
+  <head>
+    <title>Google Map Example</title>
+    <style>
+      #map {
+        height: 500px;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>My Map</h3>
+    <div id="map"></div>
+
+    <script>
+      function initMap() {
+        const location = { lat: 22.5726, lng: 88.3639 }; // Kolkata
+        const map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 10,
+          center: location,
+        });
+        new google.maps.Marker({
+          position: location,
+          map: map,
+        });
+      }
+    </script>
+
+    <script async
+      src="https://maps.googleapis.com/maps/api/js?key=
+AIzaSyD_rLPyBCondnnaVn3K69Uc52dAu1p-Zjw&callback=initMap">
+    </script>
+  </body>
+</html>
