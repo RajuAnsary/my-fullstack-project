@@ -29,7 +29,7 @@ module.exports.showListings =(async (req, res) => {
     const listing = await Listing.findById(id)
     .populate({
         path: "reviews",
-        populate:{
+        populate: {
          path: "author",
         },
     })

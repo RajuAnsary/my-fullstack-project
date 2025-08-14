@@ -22,29 +22,25 @@ const User = require("./models/user.js");
 const listings = require("./routes/listing.js");
 const reviews = require("./routes/review.js")
 const userRouter = require("./routes/user.js")
-// app.get("/testListing", async (req, res) => {
-//     let sampleListing = new Listing ({
-//         title : "My new Villa",
-//         description: "By the beach",
-//         price: 1000000,
-//         location: "calingute, Goa",
-//         country : "India",
-//     });
-//     await sampleListing.save();
-//     console.log("sample was saved");
-//     res.send("successful");
+app.set("view engine","ejs");
+app.set("views", path.join(__dirname, "views"));
+app.use(express.urlencoded({extended:true}));
+app.use(methodOverride("_method"));
+app.engine("ejs", ejsMate);
+
+app.use(express.static(path.join(__dirname,"/public")));
+
+
 const dbUrl = process.env.ATLASDB_URL;
 
-//     // res.render("/listings/index.ejs", { allListings });
-//  });
-const store = MongoStore.create({
+ const store = MongoStore.create({
   mongoUrl: dbUrl,
   crypto: {
     secret: process.env.SECRET,
   },
   touchAfter: 24 * 60 * 60,
 })
-store.on("error",()=>{
+store.on("error",(err)=>{
     console.log("session store error",err);
 })
 const sessionOptions={
@@ -59,11 +55,6 @@ const sessionOptions={
 
     }
 }
-
-
-// app.get("/", (req, res)=> {
-//     res.send("Hello,Hi I am root");
-// });
 app.use(session(sessionOptions));
 app.use(flash());
 
@@ -74,14 +65,7 @@ passport.use(new LocalStrategy(User.authenticate()))
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
-// app.get("/demouser",async(req,res)=>{
-//     let fakeUser = new User({
-//         emali: "student@gmail.com",
-//         username: "delta_student",
-//     })
-//     let registerUser = await User.register(fakeUser, "helloworld");
-//     res.send(registerUser);
-// })
+
 
 app.use((req,res,next)=>{
     res.locals.success=req.flash("success");
@@ -91,8 +75,8 @@ app.use((req,res,next)=>{
     next(); 
 })
 
-// const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
-// const dbUrl = process.env.ATLASDB_URL;
+const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+//* const dbUrl = process.env.ATLASDB_URL;
 
 main()
 .then(() => {
@@ -110,11 +94,129 @@ async function main() {
     await mongoose.connect(dbUrl);
     
 }
-app.set("view engine","ejs");
-app.set("views", path.join(__dirname, "views"));
-app.use(express.urlencoded({extended:true}));
-app.use(methodOverride("_method"));
-app.engine("ejs", ejsMate);
+// app.set("view engine","ejs");
+// app.set("views", path.join(__dirname, "views"));
+// app.use(express.urlencoded({extended:true}));
+// app.use(methodOverride("_method"));
+// app.engine("ejs", ejsMate);
+
+// app.use(express.static(path.join(__dirname,"/public")));
+
+
+app.use((err, req, res, next) => {
+    const { statusCode = 500, message="Something went wrong" } = err;
+    res.status(statusCode).render("error.ejs", {message});
+    // res.status(statusCode).send(message);
+});  
+
+app.use("/listings",listings);
+app.use("/listings/:id/reviews",reviews);
+app.use("/",userRouter);
+
+app.listen(8080, () =>{
+    console.log("server is running on port 8080");
+});
+
+
+
+
+
+// app.get("/testListing", async (req, res) => {
+//     let sampleListing = new Listing ({
+//         title : "My new Villa",
+//         description: "By the beach",
+//         price: 1000000,
+//         location: "calingute, Goa",
+//         country : "India",
+//     });
+//     await sampleListing.save();
+//     console.log("sample was saved");
+//     res.send("successful");
+
+
+
+//     // res.render("/listings/index.ejs", { allListings });
+//  });
+// const store = MongoStore.create({
+//   mongoUrl: dbUrl,
+// // mongoUrl: MONGO_URL,
+   
+//   crypto: {
+//     secret: process.env.SECRET,
+//   },
+//   touchAfter: 24 * 60 * 60,
+// })
+// store.on("error",(err)=>{
+//     console.log("session store error",err);
+// })
+// const sessionOptions={
+//     store,
+//     secret: process.env.SECRET,
+//     resave: false,
+//     saveUninitialized: true,
+//     cookie :{
+//         expires : Date.now()+7*24*60*60*1000,
+//         maxAge: 7*24*60*60*1000,
+//         httpOnly:true,
+
+//     }
+// }
+
+
+// app.get("/", (req, res)=> {
+//     res.send("Hello,Hi I am root");
+// });
+// app.use(session(sessionOptions));
+// app.use(flash());
+
+// app.use(passport.initialize());
+// app.use(passport.session());
+// passport.use(new LocalStrategy(User.authenticate()))
+
+// passport.serializeUser(User.serializeUser());
+// passport.deserializeUser(User.deserializeUser());
+
+// app.get("/demouser",async(req,res)=>{
+//     let fakeUser = new User({
+//         emali: "student@gmail.com",
+//         username: "delta_student",
+//     })
+//     let registerUser = await User.register(fakeUser, "helloworld");
+//     res.send(registerUser);
+// })
+
+// app.use((req,res,next)=>{
+//     res.locals.success=req.flash("success");
+//     res.locals.error=req.flash("error");
+//     res.locals.currentUser=req.user;
+    
+//     next(); 
+// })
+
+// const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+// // const dbUrl = process.env.ATLASDB_URL;
+
+// main()
+// .then(() => {
+//     console.log("Connected to MongoDB");
+// })
+// .catch((err) =>{
+//     console.log(err);
+
+// });
+
+
+
+// async function main() {
+//     // await mongoose.connect(MONGO_URL);
+//     await mongoose.connect(dbUrl);
+    
+// }
+// app.set("view engine","ejs");
+// app.set("views", path.join(__dirname, "views"));
+// app.use(express.urlencoded({extended:true}));
+// app.use(methodOverride("_method"));
+// app.engine("ejs", ejsMate);
 
 
 // const validationListing = (req,res,next)=>{
@@ -140,7 +242,7 @@ app.engine("ejs", ejsMate);
 //     }
 
 // }
-app.use(express.static(path.join(__dirname,"/public")));
+// app.use(express.static(path.join(__dirname,"/public")));
 
 // //index route
 // app.get("/listings", wrapAsync(async(req,res)=>{
@@ -199,15 +301,15 @@ app.use(express.static(path.join(__dirname,"/public")));
 //     next(new ExpressError(404, "Page Not Found!"));
 // });
 // Error-handling middleware
-app.use((err, req, res, next) => {
-    const { statusCode = 500, message="Something went wrong" } = err;
-    res.status(statusCode).render("error.ejs", {message});
-    // res.status(statusCode).send(message);
-});  
+// app.use((err, req, res, next) => {
+//     const { statusCode = 500, message="Something went wrong" } = err;
+//     res.status(statusCode).render("error.ejs", {message});
+//     // res.status(statusCode).send(message);
+// });  
 
-app.use("/listings",listings);
-app.use("/listings/:id/reviews",reviews);
-app.use("/",userRouter);
+// app.use("/listings",listings);
+// app.use("/listings/:id/reviews",reviews);
+// app.use("/",userRouter);
 
 
 // //Review
@@ -234,9 +336,9 @@ app.use("/",userRouter);
 
 
 
-app.listen(8080, () =>{
-    console.log("server is running on port 8080");
-});
+// app.listen(8080, () =>{
+//     console.log("server is running on port 8080");
+// });
 // const express = require("express");
 // const app = express();
 // const mongoose = require("mongoose");
@@ -275,3 +377,50 @@ app.listen(8080, () =>{
 // app.listen(8080, () => {
 //     console.log("server is running on port 8080");
 // });
+
+// Load .env only in development
+// if (process.env.NODE_ENV !== "production") {
+//     require('dotenv').config();
+// }
+
+// const mongoose = require("mongoose");
+// const session = require("express-session");
+// const MongoStore = require("connect-mongo");
+
+// // ✅ Use fallback for local DB
+// const dbUrl = process.env.ATLASDB_URL || "mongodb://127.0.0.1:27017/wanderlust";
+
+// // Connect to MongoDB
+// async function main() {
+//     await mongoose.connect(dbUrl);
+// }
+// main()
+//     .then(() => console.log("✅ Connected to MongoDB"))
+//     .catch(err => console.error("❌ MongoDB connection error:", err));
+
+// // Session store
+// const store = MongoStore.create({
+//     mongoUrl: dbUrl,
+//     crypto: {
+//         secret: process.env.SECRET
+//     },
+//     touchAfter: 24 * 60 * 60 // in seconds
+// });
+
+// store.on("error", (err) => {
+//     console.error("❌ Session store error:", err);
+// });
+
+// const sessionOptions = {
+//     store,
+//     secret: process.env.SECRET || "thisshouldbeabettersecret",
+//     resave: false,
+//     saveUninitialized: true,
+//     cookie: {
+//         expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 1 week
+//         maxAge: 7 * 24 * 60 * 60 * 1000,
+//         httpOnly: true
+//     }
+// };
+
+// app.use(session(sessionOptions));
