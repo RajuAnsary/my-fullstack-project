@@ -28,31 +28,33 @@ app.use(express.urlencoded({extended:true}));
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 
+
+
+
 app.use(express.static(path.join(__dirname,"/public")));
 
+// const helmet = require("helmet");
 
-
-
-const helmet = require("helmet");
-
-app.use(
-  helmet.contentSecurityPolicy({
-    useDefaults: true,
-    directives: {
-      defaultSrc: ["'self'"],
-      imgSrc: ["'self'", "data:", "https:"],
-      scriptSrc: ["'self'", "'unsafe-inline'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
-    },
-  })
-);
-
+// app.use(
+//   helmet.contentSecurityPolicy({
+//     useDefaults: true,
+//     directives: {
+//       defaultSrc: ["'self'"],
+//       imgSrc: ["'self'", "data:", "https:"],
+//       scriptSrc: ["'self'", "'unsafe-inline'"],
+//       styleSrc: ["'self'", "'unsafe-inline'"],
+//     },
+//   })
+// );
+// const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
 
 
 const dbUrl = process.env.ATLASDB_URL;
 
  const store = MongoStore.create({
   mongoUrl: dbUrl,
+// mongoUrl: MONGO_URL,
+
   crypto: {
     secret: process.env.SECRET,
   },
@@ -93,8 +95,8 @@ app.use((req,res,next)=>{
     next(); 
 })
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
-//* const dbUrl = process.env.ATLASDB_URL;
+// const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+//  const dbUrl = process.env.ATLASDB_URL;
 
 main()
 .then(() => {
@@ -134,6 +136,23 @@ app.use("/",userRouter);
 app.listen(8080, () =>{
     console.log("server is running on port 8080");
 });
+
+
+
+// const helmet = require("helmet");
+
+
+// app.use(
+//   helmet.contentSecurityPolicy({
+//     useDefaults: true,
+//     directives: {
+//       "default-src": ["'self'"],
+//       "img-src": ["'self'", "data:"],
+//       "script-src": ["'self'", "'unsafe-inline'"],
+//       "style-src": ["'self'", "'unsafe-inline'"],
+//     },
+//   })
+// );
 
 
 
